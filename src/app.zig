@@ -337,6 +337,11 @@ pub fn main(init: std.process.Init) !void {
     tuneAllocator();
     dvui.App.main_init = init;
     SDLBackend.c.SDL_SetMainReady();
+    // SDL inhibits the screensaver (and display sleep) by default, as games
+    // want; a library browser left open must not keep the screen awake. Read
+    // when SDL starts video, so it has to be set before initWindow.
+    if (!SDLBackend.c.SDL_SetHint(SDLBackend.c.SDL_HINT_VIDEO_ALLOW_SCREENSAVER, "1"))
+        std.log.warn("could not allow the screensaver: {s}", .{SDLBackend.c.SDL_GetError()});
 
     const opts = appStart();
     var back = try SDLBackend.initWindow(.{
